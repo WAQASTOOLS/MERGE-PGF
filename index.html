@@ -1,0 +1,76 @@
+index.html for the PDF Merge Tool
+Save this as a file named index.html. Copy everything inside the code block below.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waqastools - Merge PDF Files</title>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #222; }
+    .box { max-width: 600px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { margin-top: 0; font-size: 24px; }
+    p { color: #555; }
+    input[type=file] { margin: 15px 0; width: 100%; }
+    button { background: #1a73e8; color: #fff; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; }
+    button:disabled { background: #999; cursor: not-allowed; }
+    ul { padding-left: 20px; }
+    #status { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Merge PDF Files</h1>
+    <p>Select two or more PDF files. They are merged in your browser. Your files are never uploaded anywhere.</p>
+    <input type="file" id="files" accept="application/pdf" multiple>
+    <ul id="list"></ul>
+    <button id="mergeBtn" disabled>Merge and Download</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const input = document.getElementById('files');
+    const list = document.getElementById('list');
+    const btn = document.getElementById('mergeBtn');
+    const status = document.getElementById('status');
+
+    input.addEventListener('change', () => {
+      list.innerHTML = '';
+      for (const f of input.files) {
+        const li = document.createElement('li');
+        li.textContent = f.name;
+        list.appendChild(li);
+      }
+      btn.disabled = input.files.length < 2;
+      status.textContent = input.files.length < 2 ? 'Please select at least 2 PDF files.' : '';
+    });
+
+    btn.addEventListener('click', async () => {
+      try {
+        status.textContent = 'Merging, please wait...';
+        const merged = await PDFLib.PDFDocument.create();
+        for (const file of input.files) {
+          const bytes = await file.arrayBuffer();
+          const pdf = await PDFLib.PDFDocument.load(bytes);
+          const pages = await merged.copyPages(pdf, pdf.getPageIndices());
+          pages.forEach(p => merged.addPage(p));
+        }
+        const out = await merged.save();
+        const blob = new Blob([out], { type: 'application/pdf' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'merged.pdf';
+        a.click();
+        status.textContent = 'Done! Your merged PDF has been downloaded.';
+      } catch (err) {
+        status.textContent = 'Something went wrong. Please check that all files are valid PDFs.';
+      }
+    });
+  </script>
+</body>
+</html>
+How to add it to GitHub
+1.  Open your repository and tap Add file, then Create new file.
+2.  Name the file index.html.
+3.  Paste the code and tap Commit changes.
