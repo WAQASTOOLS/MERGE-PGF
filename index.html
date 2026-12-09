@@ -1,76 +1,73 @@
-index.html for the PDF Merge Tool
-Save this as a file named index.html. Copy everything inside the code block below.
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Waqastools - Merge PDF Files</title>
-  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #222; }
-    .box { max-width: 600px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    h1 { margin-top: 0; font-size: 24px; }
-    p { color: #555; }
-    input[type=file] { margin: 15px 0; width: 100%; }
-    button { background: #1a73e8; color: #fff; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; }
-    button:disabled { background: #999; cursor: not-allowed; }
-    ul { padding-left: 20px; }
-    #status { margin-top: 15px; font-weight: bold; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge PDF Free | Waqastools</title>
+<meta name="description" content="Merge PDF files online for free. Your files stay in your browser and are never uploaded.">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background:#f4f6fb; margin:0; color:#1f2937; }
+  .wrap { max-width:640px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:26px; margin-bottom:6px; }
+  p.sub { margin-top:0; color:#4b5563; }
+  .card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  input[type=file] { width:100%; padding:14px; border:2px dashed #9ca3af; border-radius:10px; background:#fafafa; box-sizing:border-box; }
+  ul { list-style:none; padding:0; margin:16px 0; }
+  li { display:flex; align-items:center; gap:8px; padding:10px; background:#f3f4f6; border-radius:8px; margin-bottom:8px; font-size:14px; }
+  li span.name { flex:1; word-break:break-all; }
+  li button { border:0; background:#e5e7eb; border-radius:6px; padding:6px 10px; cursor:pointer; }
+  li button.del { background:#fee2e2; }
+  #mergeBtn { width:100%; padding:14px; border:0; border-radius:10px; background:#2563eb; color:#fff; font-size:16px; cursor:pointer; }
+  #mergeBtn:disabled { background:#9ca3af; cursor:not-allowed; }
+  #msg { margin-top:12px; font-size:14px; }
+  .note { font-size:13px; color:#6b7280; margin-top:16px; }
+  .help { margin-top:20px; padding:16px; background:#ecfdf5; border-radius:10px; font-size:14px; }
+  .help a { color:#047857; font-weight:bold; }
+  .aff { margin-top:12px; font-size:13px; color:#6b7280; }
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1>Merge PDF Files</h1>
-    <p>Select two or more PDF files. They are merged in your browser. Your files are never uploaded anywhere.</p>
+<div class="wrap">
+  <h1>Merge PDF Files</h1>
+  <p class="sub">Combine several PDF files into one. Free, and your files never leave your device.</p>
+
+  <div class="card">
     <input type="file" id="files" accept="application/pdf" multiple>
     <ul id="list"></ul>
-    <button id="mergeBtn" disabled>Merge and Download</button>
-    <div id="status"></div>
+    <button id="mergeBtn" disabled>Merge PDF</button>
+    <div id="msg"></div>
+    <p class="note">Tip: use the arrows to change the order. Files that are password protected cannot be merged.</p>
   </div>
 
-  <script>
-    const input = document.getElementById('files');
-    const list = document.getElementById('list');
-    const btn = document.getElementById('mergeBtn');
-    const status = document.getElementById('status');
+  <div class="help">
+    Need it done for you? <a href="https://wa.me/923430922717">Message us on WhatsApp</a>
+    or visit <a href="https://waqastools.wordpress.com/services/">our Services page</a>.
+  </div>
 
-    input.addEventListener('change', () => {
-      list.innerHTML = '';
-      for (const f of input.files) {
-        const li = document.createElement('li');
-        li.textContent = f.name;
-        list.appendChild(li);
-      }
-      btn.disabled = input.files.length < 2;
-      status.textContent = input.files.length < 2 ? 'Please select at least 2 PDF files.' : '';
-    });
+  <p class="aff">For bigger files or more tools, try
+    <a href="https://www.pdf2go.com/merge-pdf?fpr=6ms1fc" rel="noopener nofollow sponsored">PDF2Go</a>.
+    This is an affiliate link: we may earn a small commission if you buy a paid plan, at no extra cost to you.
+  </p>
+  <p class="note"><a href="https://waqastools.wordpress.com/">Back to Waqastools</a></p>
+</div>
 
-    btn.addEventListener('click', async () => {
-      try {
-        status.textContent = 'Merging, please wait...';
-        const merged = await PDFLib.PDFDocument.create();
-        for (const file of input.files) {
-          const bytes = await file.arrayBuffer();
-          const pdf = await PDFLib.PDFDocument.load(bytes);
-          const pages = await merged.copyPages(pdf, pdf.getPageIndices());
-          pages.forEach(p => merged.addPage(p));
-        }
-        const out = await merged.save();
-        const blob = new Blob([out], { type: 'application/pdf' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'merged.pdf';
-        a.click();
-        status.textContent = 'Done! Your merged PDF has been downloaded.';
-      } catch (err) {
-        status.textContent = 'Something went wrong. Please check that all files are valid PDFs.';
-      }
-    });
-  </script>
-</body>
-</html>
-How to add it to GitHub
-1.  Open your repository and tap Add file, then Create new file.
-2.  Name the file index.html.
-3.  Paste the code and tap Commit changes.
+<script>
+  var items = [];
+  var fileInput = document.getElementById('files');
+  var list = document.getElementById('list');
+  var btn = document.getElementById('mergeBtn');
+  var msg = document.getElementById('msg');
+
+  fileInput.addEventListener('change', function () {
+    for (var i = 0; i < fileInput.files.length; i++) { items.push(fileInput.files[i]); }
+    fileInput.value = '';
+    render();
+  });
+
+  function render() {
+    list.innerHTML = '';
+    items.forEach(function (f, i) {
+      var li = document.createElement('li');
+      var name = document.createElement('span');
+      name.
